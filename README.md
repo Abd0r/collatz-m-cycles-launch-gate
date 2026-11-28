@@ -70,5 +70,8 @@ clang -O3 -march=native -pthread launch_gate_fast64.c -lm -o launch_gate_fast64
 - **OS & Compiler:** macOS 27.2.1 (Build 26B131), Apple clang 21.0.0 (`-O3 -march=native -pthread`)
 - **Lean 4:** `leanprover/lean4:v4.37.0-rc1`
 
+## Acknowledgments
+Assisted by **Gemini Neon** (Google DeepMind) for Lean 4 formalization, C/Python verification engineering, and manuscript preparation. Every structural identity is machine-checked in Lean 4 (`0 sorry`s) and every numerical bound is outward-interval certified (`mpmath.iv`).
+
 ## License
 MIT License — see [`LICENSE`](LICENSE).

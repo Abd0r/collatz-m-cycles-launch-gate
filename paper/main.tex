@@ -116,6 +116,9 @@ t_{i+1} + s_i \le C_2\, (\ln 3)\, h\!\left(\frac{h_i}{1 - 2^{s_i}}\right) (\ln t
 with $C_2 \ge 24$. Whenever $B(t_i) = L_{\mathrm{cap}} - t_i > \beta L_{\mathrm{cap}} / (C_2 (\ln t_i)^2)$, this exceeds the trivial Archimedean bound $\beta L_{\mathrm{cap}}$ and fails to improve upon naive $\beta^2$ growth. An analytic Launch-Gate would require a leading constant strictly below $\beta$ in front of $B(t_i)$, whereas all known $p$-adic Baker-type estimates carry a growing $(\ln t_i)^2$ factor. Resolving arbitrary $m = \Theta(k)$ remains open.
 \end{remark}
 
+\section*{Acknowledgments}
+The author acknowledges assistance from Gemini Neon (Google DeepMind) in Lean~4 formalization, C/Python verification engineering, and manuscript preparation. All mathematical proofs, Lean~4 theorems, C Launch-Gate computations, and outward interval-arithmetic certificates were independently machine-verified.
+
 \begin{thebibliography}{9}
 \bibitem{barina2025}
 David Ba\v{r}ina, \emph{Improved verification limit for the convergence of the Collatz conjecture}, The Journal of Supercomputing (2025).
