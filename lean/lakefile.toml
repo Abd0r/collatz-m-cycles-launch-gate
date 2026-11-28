@@ -1,0 +1,6 @@
+name = "collatz_cycles"
+version = "0.1.0"
+defaultTargets = ["CollatzCycles"]
+
+[[lean_lib]]
+name = "CollatzCycles"

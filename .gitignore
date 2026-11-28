@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.pyc
+lean/.lake/
+*.aux
+*.log
+*.out
+verify/launch_gate_4step
+verify/launch_gate_3step_iter
+verify/launch_gate_fast64
+verify/launch_gate_l1
