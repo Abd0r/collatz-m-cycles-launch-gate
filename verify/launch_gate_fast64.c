@@ -289,7 +289,8 @@ static void *worker_fn(void *arg) {
                     verify_candidate(ctx, t0, s0, B, inv3_cur, W_cur, full_buf, &full_buf_t0, &best_L2, &best_t0, &best_s0, &best_t1);
                     continue;
                 }
-                uint64_t sh64 = (s0 <= B) ? extract_u64(inv3_cur, B - s0) : 0ULL;
+                uint64_t sh64 = (s0 <= B) ? extract_u64(inv3_cur, B - s0)
+                                          : ((s0 - B < 64) ? (inv3_cur[0] << (s0 - B)) : 0ULL);
                 uint64_t d0 = target0 - sh64;
                 uint64_t d1 = d0 - 1ULL;
                 if (need_zeros >= 64) {
@@ -347,10 +348,9 @@ static void *worker_fn(void *arg) {
             }
 
             /* 3) Tiny tail s0 in [max(s0_fast, B + 1), s0_hi] (where s0_hi <= f1):
-             *    Note: since s0 > B and s0 <= f1, sh64 = 0, so (target0 - 0) needs >= 64 zero bits,
-             *    which only happens if target0 == 0 or target0 == 1! */
+             *    Always verify directly (f1 - B is tiny, mean 2) so even B < s0 < B + 64 is 100% exact. */
             int s0_tail_lo = (s0_fast > B + 1) ? s0_fast : (B + 1);
-            if (s0_tail_lo <= s0_hi && (target0 <= 1ULL)) {
+            if (s0_tail_lo <= s0_hi) {
                 for (int s0 = s0_tail_lo; s0 <= s0_hi; s0++) {
                     verify_candidate(ctx, t0, s0, B, inv3_cur, W_cur, full_buf, &full_buf_t0, &best_L2, &best_t0, &best_s0, &best_t1);
                 }
@@ -381,7 +381,7 @@ static double run_gate_fast64(double L_cap, int num_threads, int *out_t0, int *o
 
     int t0_max = (int)floor(L_cap);
     int S_cap = (int)ceil(bm1_ub * L_cap) + 16;
-    double L2_large_s = beta * (beta * L_cap - (double)S_cap) - 1.999999;
+    double L2_large_s = beta * (beta * L_cap - (double)S_cap) - 0.999999;
 
     int max_exp = (int)floor((beta + 1e-9) * L_cap) + 16;
     int W_full = (max_exp + 63) / 64 + 2;

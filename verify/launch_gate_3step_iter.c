@@ -142,7 +142,7 @@ static void *worker3(void *arg) {
 
             for (int t1 = 1; t1 <= t1_max; t1++) {
                 double L2_no_s1 = L_cap + bm1_ub * (double)(t0 + t1) - (double)s0;
-                int s1_limit = (int)floor(L2_no_s1 - (best_L3 + 1.999999) / beta) + 1;
+                int s1_limit = (int)floor(L2_no_s1 - (best_L3 + 0.999999) / beta) + 1;
                 if (s1_limit < 1) continue;
                 if (s1_limit > c->S1_cap) s1_limit = c->S1_cap;
 
@@ -191,7 +191,7 @@ static double run_3step_gate(double L_cap, int num_threads) {
     int t0_max = (int)floor(L_cap);
     int S0_cap = (int)ceil((beta - 1.0 / beta) * L_cap) + 14;
     int S1_cap = (int)ceil(bm1_ub * beta * L_cap) + 16;
-    double L3_large_s0 = (beta * beta) * (beta * L_cap - (double)S0_cap) - 2.0 * beta - 2.0;
+    double L3_large_s0 = (beta * beta) * (beta * L_cap - (double)S0_cap);
 
     int max_bits = (int)ceil((beta * beta) * L_cap) + 32;
     int W = (max_bits + 63) / 64 + 1;

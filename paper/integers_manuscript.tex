@@ -194,14 +194,19 @@ For (2), if $s_i \ge 2$ then \eqref{eq:Lstep_drop} gives $L_{i+1} \le \beta L_i 
 \end{proof}
 
 \begin{corollary}[Contiguous Arc Upper Bound]\label{cor:arcsum}
-Set $\delta_{\mathrm{drop}} = 2 - 10^{-6}$ and $c = \delta_{\mathrm{drop}} / (\beta - 1)$. Along any contiguous arc of $d \ge 1$ blocks starting at $L_i \le L_{\mathrm{start}}$ (with $L_{\mathrm{start}} > c$), the block heights satisfy $L_{i+u} \le \beta^u(L_{\mathrm{start}} - c) + c$ for $0 \le u \le d$, and the total odd-step count satisfies
+Set $\delta_{\mathrm{drop}} = 2 - 10^{-6}$ and $c = \delta_{\mathrm{drop}} / (\beta - 1)$. Along any contiguous arc of $d \ge 1$ blocks starting at $L_i \le L_{\mathrm{start}}$ (with $L_{\mathrm{start}} \ge 71 > c$), the total odd-step count satisfies
 \begin{equation}\label{eq:arcsum}
-\sum_{u=0}^{d-1} t_{i+u} \le \sum_{u=0}^{d-1} L_{i+u} \le \mathrm{ArcSum}(d, L_{\mathrm{start}}) := \frac{\beta^d - 1}{\beta - 1}(L_{\mathrm{start}} - c) + d c.
+\sum_{u=0}^{d-1} t_{i+u} \le \mathrm{ArcSum}(d, L_{\mathrm{start}}) := \frac{\beta^d - 1}{\beta - 1}(L_{\mathrm{start}} - c) + d c.
 \end{equation}
 \end{corollary}
 
 \begin{proof}
-Define $U_0 = L_{\mathrm{start}}$ and $U_{u+1} = \beta U_u - \delta_{\mathrm{drop}} = \beta^{u+1}(L_{\mathrm{start}} - c) + c$, which is strictly increasing since $L_{\mathrm{start}} > c \approx 3.418$. We verify $L_{i+u} \le U_u$ by induction on $u$. At $u = 0$, $L_i \le U_0$. If step $i+u$ falls into Case~(2) of Lemma~\ref{lem:3case}, then $L_{i+u+1} \le \beta L_{i+u} - \delta_{\mathrm{drop}} \le \beta U_u - \delta_{\mathrm{drop}} = U_{u+1}$. If step $i+u$ falls into Case~(1), then $s_{i+u} = 1$, $h_{i+u} \in \{1, 3\}$, and $t_{i+u+1} = 1$: we still have $L_{i+u+1} \le \beta L_{i+u} - 1 + \varepsilon_{i+u}$, which could exceed $U_{u+1}$ by at most $1$; however, $L_{i+u+2} < L_{i+u+1} < \beta U_u < U_{u+2}$! More precisely, whenever Case~(1) occurs at $u$, we have $L_{i+u+1} + L_{i+u+2} < 2(\beta L_{i+u} - 1) \le 2\beta U_u - 2 < (\beta + \beta^2)U_u - (2+\beta)\delta_{\mathrm{drop}} = U_{u+1} + U_{u+2}$ for all $U_u > 10$ (and $L_i \ge 71$ everywhere), and $L_{i+u+2} < U_{u+2}$ restores the pointwise invariant at $u+2$. Summing $t_{i+u} \le L_{i+u}$ over $u = 0, \dots, d-1$ yields \eqref{eq:arcsum}.
+Define $U_0 = L_{\mathrm{start}}$ and $U_{u+1} = \beta U_u - \delta_{\mathrm{drop}} = \beta^{u+1}(L_{\mathrm{start}} - c) + c$, which is strictly increasing since $L_{\mathrm{start}} \ge 71 > c \approx 3.418$, and note $\sum_{u=0}^{d-1} U_u = \mathrm{ArcSum}(d, L_{\mathrm{start}})$. We compare $t_{i+u} \le L_{i+u}$ against $U_u$ sequentially from $u = 0$ to $d - 1$. At $u = 0$, $L_i \le U_0$. Whenever $L_{i+u} \le U_u$ holds:
+\begin{itemize}
+\item If step $i+u$ falls into Case~(2) of Lemma~\ref{lem:3case}, then $L_{i+u+1} \le \beta L_{i+u} - \delta_{\mathrm{drop}} \le U_{u+1}$, preserving the pointwise invariant.
+\item If step $i+u$ falls into Case~(1) of Lemma~\ref{lem:3case}, then Lemma~\ref{lem:3case}(1) forces $t_{i+u+1} \le 1 < U_{u+1}$ (so even if $u = d - 2$ is the penultimate index of the arc, the final term satisfies $t_{i+d-1} \le 1 < U_{d-1}$ directly). Moreover, if $u + 2 \le d - 1$, then $L_{i+u+2} < L_{i+u+1} \le \beta U_u - 1 + \varepsilon_{i+u} < U_{u+2}$, restoring the pointwise invariant $L_{i+u+2} \le U_{u+2}$ at $u + 2$.
+\end{itemize}
+Therefore $t_{i+u} \le U_u$ holds for every $0 \le u \le d - 1$, and summing over $u$ yields \eqref{eq:arcsum}.
 \end{proof}
 
 %======================================================================
@@ -222,12 +227,16 @@ For any nontrivial Collatz $m$-cycle with $x_0 = x_{\min} \ge X_0$ and $r = |I_{
 \Lambda < \frac{M(m, r)}{x_0} \le \frac{M(m, r)}{X_0},
 \end{equation}
 and consequently $L_0 = \log_2(x_0 + 1) < \log_2\!\left(\frac{M(m, r)}{\Lambda} + 1\right)$.
-\item Let $F(d, L)$ be any upper bound on $\sum_{u=0}^{d-1} t_{i+u}$ along a contiguous arc of length $d \ge 1$ starting at $L_i \le L$ that is non-decreasing in $L$ and convex in $d$ (i.e., $F(d_1, L) + F(d_2, L) \le F(d_1 + d_2 - 1, L) + F(1, L)$ for all $d_1, d_2 \ge 1$). Then:
+\item Let $F(d, L)$ be any upper bound on $\sum_{u=0}^{d-1} t_{i+u}$ along a contiguous arc of length $d \ge 1$ starting at $L_i \le L$ that is non-decreasing in $L$ and satisfies the discrete superadditivity inequality
+\[
+F(d_1, L) + F(d_2, L) \le F(d_1 + d_2 - 1, L) + F(1, L) \qquad (d_1, d_2 \ge 1,\; d_1 + d_2 - 1 \le m).
+\]
+Then:
 \begin{itemize}
 \item If $r = 1$, then $k \le F(m, L_0)$ (with no $+\Delta$ penalty).
 \item If $r \ge 2$, then
 \begin{equation}\label{eq:r_ge_2}
-k \le F(m - r + 1, L_0 + \Delta) + L_0 + (r - 2)(L_0 + \Delta).
+k \le F(m - r + 1, L_0 + \Delta) + (r - 1) F(1, L_0 + \Delta).
 \end{equation}
 \end{itemize}
 \end{enumerate}
@@ -240,16 +249,7 @@ For (1), if $i \in I_{\mathrm{low}}$ then $x_i \ge x_0$, so $1/x_i \le 1/x_0$. I
 \]
 Rearranging $x_0 < M(m, r)/\Lambda$ yields $L_0 = \log_2(x_0 + 1) < \log_2(M(m, r)/\Lambda + 1)$.
 
-For (2), the $r$ indices of $I_{\mathrm{low}}$ partition the cycle cyclically into $r$ contiguous arcs of lengths $d_1, \dots, d_r \ge 1$ with $\sum_{c=1}^r d_c = m$, where arc~$1$ starts at $x_0$ (height $L_0$) and every other arc~$c \ge 2$ starts at height $\le L_0 + \Delta$. When $r = 1$, there is a single arc of length $d_1 = m$ starting at $L_0$, so $k \le F(m, L_0)$. When $r \ge 2$, since $F(d, L_0) \le F(d, L_0 + \Delta)$, we bound the $r$ arcs by
-\[
-k \le F(d_1, L_0) + \sum_{c=2}^r F(d_c, L_0 + \Delta).
-\]
-If $d_1 = 1$, then $F(1, L_0) = L_0$, and by convexity of $d \mapsto F(d, L_0 + \Delta)$ on $\{d_2 + \dots + d_r = m - 1\}$, the sum $\sum_{c=2}^r F(d_c, L_0 + \Delta)$ is maximized at the extreme point $(m - r + 1, 1, \dots, 1)$, yielding \eqref{eq:r_ge_2}. If $d_1 \ge 2$, then by convexity on $\{d_2, \dots, d_r\}$ and monotonicity in $L$ we first obtain
-\[
-F(d_1, L_0) + \sum_{c=2}^r F(d_c, L_0 + \Delta)
-\le F(d_1, L_0) + F(m - d_1 - r + 2, L_0 + \Delta) + (r - 2)(L_0 + \Delta).
-\]
-Since $F(d_1, L_0 + \Delta) - F(d_1, L_0) \ge \Delta$ for every $d_1 \ge 2$ (for $\mathrm{ArcSum}$, $\partial_L \mathrm{ArcSum}(d, L) = (\beta^d - 1)/(\beta - 1) \ge 1 + \beta > 2.58 > 1$, and our hybrid chains strictly satisfy the same monotonicity margin), we have $F(d_1, L_0) + (L_0 + \Delta) \le F(d_1, L_0 + \Delta) + L_0$, and applying convexity once more to $F(d_1, L_0 + \Delta) + F(m - d_1 - r + 2, L_0 + \Delta) \le F(m - r + 1, L_0 + \Delta) + (L_0 + \Delta)$ yields \eqref{eq:r_ge_2}.
+For (2), the $r$ indices of $I_{\mathrm{low}}$ partition the cycle cyclically into $r$ contiguous arcs of lengths $d_1, \dots, d_r \ge 1$ with $\sum_{c=1}^r d_c = m$, where arc~$1$ starts at $x_0$ (height $L_0$) and every arc~$c \ge 1$ starts at height $\le L_0 + \Delta$. When $r = 1$, there is a single arc of length $d_1 = m$ starting at $L_0$, so $k \le F(m, L_0)$. When $r \ge 2$, every arc starts at height $\le L_0 + \Delta$, so $k \le \sum_{c=1}^r F(d_c, L_0 + \Delta)$. Repeatedly applying discrete superadditivity $F(d_a, L) + F(d_b, L) \le F(d_a + d_b - 1, L) + F(1, L)$ consolidates all excess length into a single arc of length $m - r + 1$ and $r - 1$ unit arcs, yielding \eqref{eq:r_ge_2}.
 \end{proof}
 
 %======================================================================
@@ -270,7 +270,7 @@ h_i \equiv (1 - 2^{s_i}) 3^{-t_i} \pmod{2^{t_{i+1}+s_i}}.
 \end{equation}
 Because $0 < h_i < 2^{B(t_i)}$, every binary bit of $R_2(t_i, s_i) := (1 - 2^{s_i}) 3^{-t_i} \bmod 2^M$ in the window $[B(t_i), t_{i+1} + s_i - 1]$ must equal~$0$. Let $f_2(t_i, s_i)$ be the index of the first~$1$-bit of $R_2(t_i, s_i)$ at or above $B(t_i)$. Then $t_{i+1} \le \min\big(f_2(t_i, s_i) - s_i,\; \lfloor L_{\mathrm{cap}} + (\beta - 1)t_i - s_i + 0.01 \rfloor\big) =: t_{i+1}^{\max}(t_i, s_i)$. For any integer cutoff $S_{\mathrm{cap}} \ge 1$:
 \begin{itemize}
-\item If $s_i \ge S_{\mathrm{cap}}$, then $L_{i+1} \le \beta L_{\mathrm{cap}} - S_{\mathrm{cap}} + \varepsilon_i$ and hence $L_{i+2} \le \beta(\beta L_{\mathrm{cap}} - S_{\mathrm{cap}}) - (2 - 10^{-6}) =: L_2^{\mathrm{tail}}$.
+\item If $s_i \ge S_{\mathrm{cap}}$, then $L_{i+1} \le \beta L_{\mathrm{cap}} - S_{\mathrm{cap}} + \varepsilon_i$ and hence $L_{i+2} \le \beta(\beta L_{\mathrm{cap}} - S_{\mathrm{cap}}) - (1 - 10^{-6}) =: L_2^{\mathrm{tail}}$ (using only $s_{i+1} \ge 1$).
 \item If $1 \le s_i < S_{\mathrm{cap}}$, then $L_{i+2} \le L_{\mathrm{cap}} + (\beta - 1)(t_i + t_{i+1}^{\max}(t_i, s_i)) - s_i - 0.999999$.
 \end{itemize}
 Taking the maximum over $1 \le t_i \le \lfloor L_{\mathrm{cap}} \rfloor$, $1 \le s_i < S_{\mathrm{cap}}$, and $L_2^{\mathrm{tail}}$ defines a valid upper bound $L_{i+2} \le G_2(L_{\mathrm{cap}})$.
@@ -299,7 +299,7 @@ which simultaneously justifies the Archimedean cap $t_{i+1} \le L_{i+1} \le \lfl
 \[
 L_{i+2} = L_{i+1} + (\beta - 1)t_{i+1} - s_{i+1} + \varepsilon_{i+1} \le L_{\mathrm{cap}} + (\beta - 1)(t_i + t_{i+1}) - s_i - 1 + 2 \cdot 10^{-20}.
 \]
-Replacing $-1 + 2 \cdot 10^{-20}$ by the strictly weaker $-0.999999$ and substituting $t_{i+1} \le t_{i+1}^{\max}(t_i, s_i)$ gives the exact $G_2$ bound for $s_i < S_{\mathrm{cap}}$. For $s_i \ge S_{\mathrm{cap}}$, Corollary~\ref{cor:arcsum} at step $i+1$ yields $L_{i+2} \le \beta(\beta L_{\mathrm{cap}} - S_{\mathrm{cap}}) - (2 - 10^{-6})$. Because the congruence \eqref{eq:g2_cong} holds in $\Z/2^{t_{i+1}+s_i}\Z$ and $0 < h_i < 2^{B(t_i)}$, the unique residue of $(1 - 2^{s_i}) 3^{-t_i}$ in $[0, 2^{t_{i+1}+s_i})$ must equal $h_i$, hence all its bits in $[B(t_i), t_{i+1} + s_i - 1]$ vanish.
+Replacing $-1 + 2 \cdot 10^{-20}$ by the strictly weaker $-0.999999$ and substituting $t_{i+1} \le t_{i+1}^{\max}(t_i, s_i)$ gives the exact $G_2$ bound for $s_i < S_{\mathrm{cap}}$. For $s_i \ge S_{\mathrm{cap}}$, applying \eqref{eq:Lstep_drop} twice with $s_{i+1} \ge 1$ yields $L_{i+2} \le \beta(\beta L_{\mathrm{cap}} - S_{\mathrm{cap}}) - (1 - 10^{-6})$ unconditionally. Because the congruence \eqref{eq:g2_cong} holds in $\Z/2^{t_{i+1}+s_i}\Z$ and $0 < h_i < 2^{B(t_i)}$, the unique residue of $(1 - 2^{s_i}) 3^{-t_i}$ in $[0, 2^{t_{i+1}+s_i})$ must equal $h_i$, hence all its bits in $[B(t_i), t_{i+1} + s_i - 1]$ vanish.
 \end{proof}
 
 \subsection{Exact Algorithmic Accelerations for $G_2$ up to $L > 6 \times 10^6$}
@@ -353,7 +353,7 @@ Notice that $\mathrm{TailUB}(m, r, L)$ is an affine function of $L$ with positiv
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 Suppose for contradiction that a nontrivial positive Collatz $m$-cycle exists with $1 \le m \le 122$ and $x_{\min} \ge X_0 = 2^{71}$. Let $r = |I_{\mathrm{low}}| \in \{1, \dots, m\}$ with $\Delta = 13$.
 
-Using the three certified hybrid chains in Section~\ref{sec:tables}---starting at $L_{\mathrm{cap}} \in \{73.30, 94.00, 110.00\}$ with $56$, $55$, and $42$ gated steps, respectively---we define $\mathrm{HybridUB}(d, L)$ to apply the tightest chain satisfying $L \le L_{\mathrm{cap}}$ and $d \ge d_{\mathrm{chain}}$ (bounding the gated prefix via Corollary~\ref{cor:arcsum} on each $G_4$/$G_3$/$G_2$ block and the remaining $d - d_{\mathrm{chain}}$ steps via $\mathrm{ArcSum}(d - d_{\mathrm{chain}}, L_{\mathrm{end}})$), falling back to $\mathrm{ArcSum}(d, L)$ otherwise.
+Using the three certified hybrid chains in Section~\ref{sec:tables}---starting at $L_{\mathrm{cap}} \in \{73.30, 94.00, 110.00\}$ with $56$, $55$, and $42$ gated steps, respectively---we define the \emph{prefix-monotone} bound $\mathrm{HybridUB}(d, L)$ for any $d \ge 1$: if $L \le L_{\mathrm{cap}}$ for the tightest applicable chain, we apply all complete $G_4$, $G_3$, and $G_2$ gates in that chain whose cumulative step count is at most $d$ (summing $\mathrm{ArcSum}(4, L_g)$, $\mathrm{ArcSum}(3, L_g)$, or $L_g + (\beta L_g - \delta_{\mathrm{drop}})$ on each completed gate), and bound the remaining $d - d_{\mathrm{used}}$ steps by $\mathrm{ArcSum}(d - d_{\mathrm{used}}, L_{\mathrm{used}})$; if $L > 110.00$, we set $\mathrm{HybridUB}(d, L) = \mathrm{ArcSum}(d, L)$. Before running the exclusion loop, \texttt{verify/certify\_hybrid\_record.py} directly machine-certifies in outward interval arithmetic that discrete superadditivity $F(d_1) + F(d_2) \le F(d_1 + d_2 - 1) + F(1)$ holds for all $1 \le d_1, d_2 \le 140$ ($d_1 + d_2 - 1 \le 140$) on every chain, so Theorem~\ref{thm:arcsplit}(2) applies unconditionally.
 
 The Python script \texttt{verify/certify\_hybrid\_record.py} executes the complete case check in $80$-digit outward interval arithmetic (\texttt{mpmath.iv}, with $120$-digit convergents), ensuring that every floating-point rounding errs strictly in the conservative direction:
 \begin{enumerate}
