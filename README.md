@@ -6,7 +6,7 @@
 
 Assuming Bařina's (2025) exhaustive verification that every positive integer $n < X_0 = 2^{71}$ converges to $1$, **there is no nontrivial positive integer Collatz ($3n+1$) $m$-cycle for any $m \le 122$**.
 
-This advances the previous unconditional bounds of Simons & de Weger ($m \le 68$, later $75$), Hercher ($m \le 91$, corrigendum 2026), and Wang ($m \le 95$, *Integers* 2026) by **$+27$ local minima**, computed on a single consumer **Apple M2 MacBook Air** (8 cores, 16 GB RAM).
+This advances the previous unconditional bounds of Simons & de Weger ($m \le 68$, later $75$), Hercher ($m \le 91$, corrigendum 2026), Wang ($m \le 95$, *Integers* 2026), and Alick ($m \le 101$, Lean 4 formalization `justinalick/collatz-m-cycles-101-lean`) by **$+21$ local minima** (and **$+27$** over the latest published journal record), computed on a single consumer **Apple M2 MacBook Air** (8 cores, 16 GB RAM).
 
 ### Key Ingredients
 1. **Arc-Splitting Theorem ($\Delta = 13$):** Partitions the $m$ local minima by proximity to $x_{\min}$ and eliminates artificial $+\Delta$ penalties on the $r = 1$ arc.
