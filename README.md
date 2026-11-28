@@ -1,6 +1,9 @@
 # No Nontrivial Collatz $m$-Cycles for $m \le 122$ via Hybrid 4-Step, 3-Step, and 2-Step $2$-Adic Inverse Launch-Gates
 
-**Author:** Syed Abdur Rehman Ali ([ORCID: 0009-0004-6611-2918](https://orcid.org/0009-0004-6611-2918))
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24637571.svg)](https://doi.org/10.5281/zenodo.24637571)
+
+**Author:** Syed Abdur Rehman Ali ([ORCID: 0009-0004-6611-2918](https://orcid.org/0009-0004-6611-2918))  
+**Preprint (Zenodo):** https://zenodo.org/records/24637571
 
 ## Main Result
 
@@ -72,6 +75,18 @@ clang -O3 -march=native -pthread launch_gate_fast64.c -lm -o launch_gate_fast64
 
 ## Acknowledgments
 Assisted by **Gemini Neon** (Google DeepMind) for Lean 4 formalization, C/Python verification engineering, and manuscript preparation. Every structural identity is machine-checked in Lean 4 (`0 sorry`s) and every numerical bound is outward-interval certified (`mpmath.iv`).
+
+## Citation
+```bibtex
+@misc{ali2026collatz122,
+  author       = {Ali, Syed Abdur Rehman},
+  title        = {No Nontrivial Collatz $m$-Cycles for $m \le 122$ via Hybrid 4-Step, 3-Step, and 2-Step 2-Adic Inverse Launch-Gates},
+  year         = {2026},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.24637571},
+  url          = {https://doi.org/10.5281/zenodo.24637571}
+}
+```
 
 ## License
 MIT License — see [`LICENSE`](LICENSE).
