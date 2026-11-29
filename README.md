@@ -40,45 +40,47 @@ This advances the previous unconditional bounds of Simons & de Weger ($m \le 68$
 
 ## Reproducibility
 
-### 1. Verify the Lean 4 Formalization (0 `sorry`s, standard axioms only)
+### 1. Verify the Lean 4 Formalization & Palomar Package (0 `sorry`s, standard axioms only)
 ```bash
 cd lean
-lake build CollatzCycles
+lake build CollatzCycles Solution
 ```
 
-### 2. Re-run the Outward-Interval Certification (`mpmath.iv`, ~2 minutes)
+### 2. Re-run the Outward-Interval Certification (`mpmath.iv`, ~98s)
 ```bash
 python3 -m pip install mpmath
 cd verify
 python3 certify_hybrid_record.py
 ```
 
-### 3. Re-generate the Exact Launch-Gate Chains in C
+### 3. Re-generate the Exact Launch-Gate Chains (C + Apple M2 Metal GPU)
 ```bash
 cd verify
+clang -O3 -march=native -pthread launch_gate_5step.c -lm -o launch_gate_5step
 clang -O3 -march=native -pthread launch_gate_4step.c -lm -o launch_gate_4step
 clang -O3 -march=native -pthread launch_gate_3step_iter.c -lm -o launch_gate_3step_iter
-clang -O3 -march=native -pthread launch_gate_fast64.c -lm -o launch_gate_fast64
+clang -O3 -march=native -fobjc-arc -framework Metal -framework Foundation -pthread launch_gate_metal.m -lm -o launch_gate_metal
 
-# Example: reproduce the 73.30 hybrid chain (2 x G4 -> 4 x G3 -> 18 x G2)
-./launch_gate_4step 73.30 2 8
-./launch_gate_3step_iter 196.501528 4 8
-./launch_gate_fast64 1283.400961 18 8
+# Example: reproduce the 73.30 hybrid chain (1 x G5 -> 2 x G4 -> 3 x G3 -> 19 x G2)
+./launch_gate_5step 73.30 8
+./launch_gate_4step 120.361664 2 8
+./launch_gate_3step_iter 317.853430 3 8
+./launch_gate_metal 1290.760360 19 8
 ```
 
 ### Hardware & Environment Used
-- **Machine:** Apple MacBook Air (Apple M2, 8-core CPU: 4 performance + 4 efficiency cores, 16 GB unified memory)
+- **Machine:** Apple MacBook Air (Apple M2, 8-core CPU + Apple M2 Metal GPU, 16 GB unified memory)
 - **OS & Compiler:** macOS 27.2.1 (Build 26B131), Apple clang 21.0.0 (`-O3 -march=native -pthread`)
 - **Lean 4:** `leanprover/lean4:v4.37.0-rc1`
 
 ## Acknowledgments
-Assisted by **Gemini Neon** (Google DeepMind) for Lean 4 formalization, C/Python verification engineering, and manuscript preparation. Every structural identity is machine-checked in Lean 4 (`0 sorry`s) and every numerical bound is outward-interval certified (`mpmath.iv`).
+Assisted by **Gemini Neon** (Google DeepMind) for Lean 4 formalization, C/Metal/Python verification engineering, and manuscript preparation. Every structural identity is machine-checked in Lean 4 (`0 sorry`s) and every numerical bound is outward-interval certified (`mpmath.iv`).
 
 ## Citation
 ```bibtex
-@misc{ali2026collatz122,
+@misc{ali2026collatz126,
   author       = {Ali, Syed Abdur Rehman},
-  title        = {No Nontrivial Collatz $m$-Cycles for $m \le 122$ via Hybrid 4-Step, 3-Step, and 2-Step 2-Adic Inverse Launch-Gates},
+  title        = {No Nontrivial Collatz $m$-Cycles for $m \le 126$ via Hybrid 5-, 4-, 3-, and 2-Step 2-Adic Inverse Launch-Gates and 3-Adic Backward Termination},
   year         = {2026},
   publisher    = {Zenodo},
   doi          = {10.5281/zenodo.24637571},

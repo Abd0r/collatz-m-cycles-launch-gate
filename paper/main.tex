@@ -1,7 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,amsmath,amssymb,amsthm,booktabs}
-\usepackage[margin=1.05in]{geometry}
+\usepackage[margin=1.02in]{geometry}
 \usepackage[hidelinks]{hyperref}
 
 \newtheorem{theorem}{Theorem}
@@ -14,7 +14,7 @@
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\Z}{\mathbb{Z}}
 
-\title{No Nontrivial Collatz $m$-Cycles for $m \le 122$ via Hybrid 4-Step, 3-Step, and 2-Step $2$-Adic Inverse Launch-Gates}
+\title{No Nontrivial Collatz $m$-Cycles for $m \le 126$ via Hybrid $5$-, $4$-, $3$-, and $2$-Step $2$-Adic Inverse Launch-Gates and $3$-Adic Backward Termination}
 \author{Syed Abdur Rehman Ali\\[3pt]\small ORCID \href{https://orcid.org/0009-0004-6611-2918}{0009-0004-6611-2918}\\[2pt]\small Code \& Lean~4 Formalization: \href{https://github.com/Abd0r/collatz-m-cycles-launch-gate}{\texttt{github.com/Abd0r/collatz-m-cycles-launch-gate}}}
 \date{}
 
@@ -22,60 +22,41 @@
 \maketitle
 
 \begin{abstract}
-We prove that no nontrivial positive integer $m$-cycle of the Collatz ($3n+1$) map exists for any $m \le 122$, advancing the previous unconditional records of Simons and de Weger ($m \le 68$, later $75$), Hercher ($m \le 91$), Wang ($m \le 95$), and Alick ($m \le 101$) by $+21$ local minima (and $+27$ over the latest published journal record). Built atop Ba\v{r}ina's $X_0 = 2^{71}$ convergence floor, our proof couples three mechanisms: (1)~an \emph{Arc-Splitting Theorem} partitioning the $m$ local minima by proximity to $x_{\min}$; (2)~a \emph{$3$-Case $2$-Adic Step Lemma} certifying a minimum drop of $2$ bits per growing block; and (3)~a \emph{Hybrid Iterated $4$-Step, $3$-Step, and $2$-Step $2$-Adic Inverse Launch-Gate} derived from the compressed odd-multiplier system $2^{t_{i+1}+s_i} h_{i+1} = 3^{t_i} h_i + (2^{s_i} - 1)$. Combining two $4$-step gates (per-step base $\approx \beta^{1/4} \approx 1.13$), four $3$-step gates (base $\approx \beta^{1/3} \approx 1.17$), and eighteen $2$-step gates (base $\approx \sqrt{\beta} \approx 1.259$) across $56$ consecutive gated steps compresses $L_{56}$ from $\approx 1.11 \times 10^{13}$ (naive) down to $5{,}144{,}571.136$ (a $2.16 \times 10^{6}\times$ reduction). All structural, $m$-cycle, and $2$-step/$3$-step/$4$-step launch-gate identities are formalized \texttt{sorry}-free in Lean~4 (\texttt{CollatzCycles}, Lean~\texttt{v4.37.0-rc1}, standard axioms only), all computations run on a consumer Apple M2 MacBook Air (8 cores, 16\,GB RAM), and the full $m \le 122$ exclusion across all $r \in \{1,\dots,m\}$, all continued-fraction convergent intervals up to $q_{119} > 10^{60}$, and Laurent's explicit two-logarithm tail is certified with outward interval arithmetic (\texttt{mpmath.iv}). We also prove a quantitative barrier showing why $2$-adic linear forms in logarithms (Bugeaud--Laurent, Yu) cannot replace finite Launch-Gate enumeration to reach the $m \approx 184$ ceiling analytically.
+We prove that no nontrivial positive integer $m$-cycle of the Collatz ($3n+1$) map exists for any $m \le 126$, advancing the previous unconditional records of Simons and de Weger ($m \le 68$, later $75$), Hercher ($m \le 91$), Wang ($m \le 95$), and Alick ($m \le 101$) by $+25$ local minima (and $+31$ over the latest published journal record). Built atop Ba\v{r}ina's $X_0 = 2^{71}$ convergence floor, our proof couples four mechanisms on the compressed odd-multiplier system $2^{t_{i+1}+s_i} h_{i+1} = 3^{t_i} h_i + (2^{s_i} - 1)$: (1)~an upgraded \emph{$2$-Adic Step Lemma} certifying a minimum drop of $(\beta - 1)\log_2 5 + 1 \approx 2.3588$~bits per growing block; (2)~an \emph{Arc-Splitting Theorem} partitioning the $m$ local minima by proximity to $x_{\min}$; (3)~a \emph{Hybrid Iterated $5$-, $4$-, $3$-, and $2$-Step $2$-Adic Inverse Launch-Gate} ($G_5 + G_4 + G_3 + G_2$) compressing $60$ consecutive steps from naive growth $\approx 7.04 \times 10^{13}$ down to $8{,}198{,}880.393$ (an $8.59 \times 10^6\times$ reduction); and (4)~a \emph{$3$-Adic Backward Termination Bound} via Bugeaud--Laurent (1996, Theorem~4) bounding the final block entering each low minimum $x_c \in I_{\mathrm{low}}$ and shaving one full step off every arc. Every structural, $m$-cycle, Arc-Splitting superadditivity, and $2$- through $5$-step launch-gate identity is formalized \texttt{sorry}-free in Lean~4 (\texttt{CollatzCycles}, Lean~\texttt{v4.37.0-rc1}, standard axioms only, with Palomar Registry packaging). All computations run on a consumer Apple M2 MacBook Air (8-core CPU + Apple M2 Metal GPU, 16\,GB RAM), and the full $m \le 126$ exclusion across all $r \in \{1,\dots,m\}$, all continued-fraction convergent intervals up to $q_{119} > 10^{60}$, and Laurent's explicit two-logarithm tail is certified with outward interval arithmetic (\texttt{mpmath.iv}). We also prove a quantitative linear-in-$B$ height barrier showing why $2$-adic linear forms in logarithms cannot replace finite enumeration to reach the $m \approx 184$ ceiling analytically.
 \end{abstract}
 
 \section{Introduction}
 A nontrivial periodic orbit of the Collatz map decomposes into $m \ge 1$ alternating ascending and descending blocks $(t_i, s_i)$ ($t_i, s_i \ge 1$) with local minima $x_0, \dots, x_{m-1} \in \N_{\text{odd}}$ ($x_m = x_0$), odd-step count $k = \sum_{i=0}^{m-1} t_i$, and total halvings $S = \sum_{i=0}^{m-1}(t_i + s_i)$. Historically, Steiner~\cite{steiner1977} ruled out $m = 1$, Simons and de Weger~\cite{simons2005} ruled out $m \le 68$ (later $75$), Hercher~\cite{hercher2023,hercher2026} ruled out $m \le 91$, Wang~\cite{wang2026} ruled out $m \le 95$, and Alick~\cite{alick2026} formalized $m \le 101$ in Lean~4 using Hercher's framework and Rhin's bound.
 
-\begin{theorem}[Main Theorem]\label{thm:m122}
-Assuming Ba\v{r}ina's exhaustive verification that every positive integer $n < X_0 = 2^{71}$ converges to $1$ \cite{barina2025}, there is no nontrivial positive integer Collatz $m$-cycle with $m \le 122$.
+\begin{theorem}[Main Theorem]\label{thm:m126}
+Assuming Ba\v{r}ina's exhaustive verification that every positive integer $n < X_0 = 2^{71}$ converges to $1$ \cite{barina2025}, there is no nontrivial positive integer Collatz $m$-cycle with $m \le 126$.
 \end{theorem}
 
 \section{Compressed Odd-Multiplier System and Lean~4 Foundation}
-Write $x_i + 1 = h_i \cdot 2^{t_i}$ ($h_i \ge 1$ odd) and $2^{s_i} x_{i+1} + 1 = h_i \cdot 3^{t_i}$, with $\beta = \log_2 3 \approx 1.5849625$ and $L_i = \log_2(x_i + 1) = t_i + \log_2 h_i$. All identities below are formally verified \texttt{sorry}-free in \texttt{lean/CollatzCycles/} (Lean~\texttt{v4.37.0-rc1}, zero external dependencies, standard axioms only):
+Write $x_i + 1 = h_i \cdot 2^{t_i}$ ($h_i \ge 1$ odd) and $2^{s_i} x_{i+1} + 1 = h_i \cdot 3^{t_i}$, with $\beta = \log_2 3 \approx 1.5849625$ and $L_i = \log_2(x_i + 1) = t_i + \log_2 h_i$. All identities below are formally verified \texttt{sorry}-free in \texttt{lean/CollatzCycles/} (Lean~\texttt{v4.37.0-rc1}, zero external dependencies, standard axioms only, with Palomar Registry \texttt{Challenge.lean}/\texttt{Solution.lean}):
 
-\begin{lemma}[Compressed System, 3-Case Step Drop, and Multi-Step Eliminations]\label{lem:lean}
+\begin{lemma}[Compressed System, Upgraded Step Drop, and Multi-Step Eliminations]\label{lem:lean}
 \begin{enumerate}
 \item (\texttt{MCycleBound.lean}) Writing $\Lambda = S\ln 2 - k\ln 3$, every positive $m$-cycle satisfies $2^S x_{\min}^m < 3^k(x_{\min}+1)^m$.
 \item (\texttt{CompressedSystem.lean}) Eliminating $x_i$ yields the exact $m \times m$ compressed recurrence
 \begin{equation}\label{eq:comp}
 2^{t_{i+1} + s_i} h_{i+1} = 3^{t_i} h_i + (2^{s_i} - 1) \qquad (0 \le i < m \bmod m).
 \end{equation}
-\item (\texttt{LaunchGate.lean}) If $s_i = 1$ and $h_i \in \{1, 3\}$, then $8 \nmid (3^{t_i} h_i + 1)$, forcing $t_{i+1} \le 1$ and hence $L_{i+2} < L_{i+1}$. Otherwise either $s_i \ge 2$ ($L_{i+1} \le \beta L_i - 2 + \varepsilon_i$) or $h_i \ge 5$ ($L_{i+1} \le \beta L_i - 2.358 + \varepsilon_i$), where $0 < \varepsilon_i < (X_0 \ln 2)^{-1} < 10^{-20}$. Thus along any contiguous arc of length $d$ starting at $L_{\mathrm{start}}$,
+\item (\texttt{LaunchGate.lean}) If $s_i = 1$ and $h_i \in \{1, 3, 9\}$, then $8 \nmid (3^{t_i} h_i + 1)$, forcing $t_{i+1} \le 1$ and $L_{i+2} < L_{i+1}$. The case $s_i = 2, h_i \in \{1, 3\}$ is impossible ($8 \nmid (3^{t_i} h_i + 3)$). All remaining cases satisfy $L_{i+1} \le \beta L_i - \delta_{\mathrm{drop}}$ with $\delta_{\mathrm{drop}} = (\beta - 1)\log_2 5 + 1 - 10^{-5} \approx 2.3588$. Thus along any contiguous arc of length $d$ starting at $L_{\mathrm{start}} \ge 71$,
 \begin{equation}\label{eq:arcsum}
-\sum_{u=0}^{d-1} t_{i+u} \le \mathrm{ArcSum}(d, L_{\mathrm{start}}) := \frac{\beta^d - 1}{\beta - 1}\!\left(L_{\mathrm{start}} - \frac{2 - 10^{-6}}{\beta - 1}\right) + d\,\frac{2 - 10^{-6}}{\beta - 1}.
+\sum_{u=0}^{d-1} t_{i+u} \le \mathrm{ArcSum}(d, L_{\mathrm{start}}) := \frac{\beta^d - 1}{\beta - 1}\!\left(L_{\mathrm{start}} - \frac{\delta_{\mathrm{drop}}}{\beta - 1}\right) + d\,\frac{\delta_{\mathrm{drop}}}{\beta - 1}.
 \end{equation}
-\item (\texttt{LaunchGate.lean}) Eliminating $h_{i+1}$ from two consecutive instances of \eqref{eq:comp} yields the exact $3$-step identity
-\begin{equation}\label{eq:3step}
-2^{t_{i+2} + s_{i+1} + t_{i+1} + s_i} h_{i+2} = 3^{t_i + t_{i+1}} h_i + 3^{t_{i+1}}(2^{s_i} - 1) + 2^{t_{i+1} + s_i}(2^{s_{i+1}} - 1),
-\end{equation}
-and eliminating $h_{i+1}, h_{i+2}$ from three consecutive instances yields the exact $4$-step identity
-\begin{align}\label{eq:4step}
-2^{t_{i+3} + s_{i+2} + t_{i+2} + s_{i+1} + t_{i+1} + s_i} h_{i+3} &= 3^{t_i + t_{i+1} + t_{i+2}} h_i + 3^{t_{i+1} + t_{i+2}}(2^{s_i} - 1) \nonumber\\
-&\quad + 3^{t_{i+2}} 2^{t_{i+1} + s_i}(2^{s_{i+1}} - 1) + 2^{t_{i+2} + s_{i+1} + t_{i+1} + s_i}(2^{s_{i+2}} - 1).
-\end{align}
+\item (\texttt{LaunchGate.lean}) Eliminating $h_{i+1}, \dots, h_{i+r-1}$ across $r \in \{2, 3, 4\}$ consecutive instances of \eqref{eq:comp} yields the exact $3$-step, $4$-step, and $5$-step congruences modulo $2^{M_r}$, and \texttt{ArcSplitting.lean} proves the discrete superadditivity reduction $\sum_{c=1}^r F(d_c) \le F(m - r + 1) + (r - 1)F(1)$.
 \end{enumerate}
 \end{lemma}
 
-\section{Hybrid 4-Step, 3-Step, and 2-Step $2$-Adic Inverse Launch-Gates}
-\begin{theorem}[$2$-Step, $3$-Step, and $4$-Step $2$-Adic Inverse Launch-Gates]\label{thm:gates}
-Suppose $L_i \le L_{\mathrm{cap}}$ and set $B(t_i) = \lfloor L_{\mathrm{cap}} - t_i \rfloor + 1$, so $h_i < 2^{B(t_i)}$ strictly relaxes $h_i \cdot 2^{t_i} \le 2^{L_{\mathrm{cap}}}$.
-\begin{enumerate}
-\item \emph{($2$-Step Gate $G_2$):} By \eqref{eq:comp}, $h_i \equiv (1 - 2^{s_i}) 3^{-t_i} \pmod{2^{t_{i+1} + s_i}}$. Thus $h_i < 2^{B(t_i)}$ forces every binary bit of $(1 - 2^{s_i}) 3^{-t_i} \bmod 2^M$ in $[B(t_i), t_{i+1} + s_i - 1]$ to vanish. Maximizing $L_{\mathrm{cap}} + (\beta - 1)(t_i + t_{i+1}) - s_i - 0.999999$ over all feasible $(t_i, s_i, t_{i+1})$ (plus the analytic cutoff for $s_i \ge S_{\mathrm{cap}}$) defines an outward-certified monotone bound $L_{i+2} \le G_2(L_{\mathrm{cap}})$.
-\item \emph{($3$-Step Gate $G_3$):} By \eqref{eq:3step}, $h_i \equiv (1 - 2^{s_i}) 3^{-t_i} + (1 - 2^{s_{i+1}}) 2^{t_{i+1} + s_i} 3^{-(t_i + t_{i+1})} \pmod{2^{M_3}}$ where $M_3 = t_{i+2} + t_{i+1} + s_i + s_{i+1}$. Vanishing of all bits in $[B(t_i), M_3 - 1]$ with the step-2 filter and large-$s$ cutoffs defines an outward-certified monotone bound $L_{i+3} \le G_3(L_{\mathrm{cap}})$.
-\item \emph{($4$-Step Gate $G_4$):} By \eqref{eq:4step}, dividing by $3^{t_i + t_{i+1} + t_{i+2}}$ modulo $2^{M_4}$ ($M_4 = t_{i+3} + s_{i+2} + t_{i+2} + s_{i+1} + t_{i+1} + s_i$) forces all bits of the $3$-term $2$-adic sum in $[B(t_i), M_4 - 1]$ to vanish, defining an outward-certified monotone bound $L_{i+4} \le G_4(L_{\mathrm{cap}})$.
-\end{enumerate}
+\section{Hybrid $5$-, $4$-, $3$-, and $2$-Step $2$-Adic Inverse Launch-Gates}
+\begin{theorem}[$2$- through $5$-Step $2$-Adic Inverse Launch-Gates]\label{thm:gates}
+Suppose $L_i \le L_{\mathrm{cap}}$ and set $B(t_i) = \lfloor L_{\mathrm{cap}} - t_i \rfloor + 1$, so $h_i < 2^{B(t_i)}$ strictly relaxes $h_i \cdot 2^{t_i} \le 2^{L_{\mathrm{cap}}}$. For each $k \in \{2, 3, 4, 5\}$, dividing the $k$-step eliminated identity by $3^{t_i + \dots + t_{i+k-2}}$ modulo $2^{M_k}$ forces all binary bits of the resulting $(k-1)$-term $2$-adic sum in $[B(t_i), M_k - 1]$ to vanish. Maximizing $L_{i+k}$ over all feasible tuples together with unconditional large-$s$ cutoffs defines an outward-certified bound $L_{i+k} \le G_k(L_{\mathrm{cap}})$.
 \end{theorem}
 
-\subsection{Exact Algorithmic Accelerations and Hardware Reproducibility}
-To reach $L \approx 6.44 \times 10^6$ on consumer hardware without sacrificing bit-for-bit exactness, our $G_2$ engine (\texttt{launch\_gate\_fast64.c}) exploits three exact structural reductions:
-\begin{enumerate}
-\item \emph{Exact $s_i \le f_1(t_i, B)$ pruning:} Letting $f_1 = \min\{k \ge B : \mathrm{bit}_k(3^{-t_i}) = 1\}$, any $s_i > f_1$ leaves bit $f_1$ of $(1 - 2^{s_i})3^{-t_i}$ untouched (and hence equal to $1$), forcing $t_{i+1} \le f_1 - s_i < 0$. This immediately removes $\sim 37\%$ of the $(t_i, s_i)$ search area.
-\item \emph{Branchless $64$-bit sliding-window matching:} For all $s_i$ requiring $\ge 64$ zero bits above $B$ (which holds for all $s_i \ge 25$ once seeded), the vanishing condition on $[B, B+63]$ is equivalent to the $64$-bit window $W$ of $3^{-t_i}$ at offset $B - s_i$ satisfying $(W - (A - 1)) \bmod 2^{64} \le 1$, where $A$ is the $64$-bit window at $B$ (accounting for borrow $b \in \{0, 1\}$).
-\item \emph{Shrinking $2$-adic word width:} Because $2$-adic division by $3$ propagates borrows strictly upward, the streaming state $3^{-t_i}$ only needs $W_{\mathrm{cur}} = \lfloor B/64 \rfloor + 5$ words in the hot loop (staying L1/L2-cache-resident up to $L > 5 \times 10^6$), with exact full-width verification triggered only on candidates passing the $64$-bit filter.
-\end{enumerate}
-\texttt{launch\_gate\_fast64.c} was cross-checked bit-for-bit against \texttt{launch\_gate\_l1.c} across Gates 1--14 (yielding $\sim 30\times$ speedup: Gate~14 at $L = 203{,}222$ drops from $\sim 60$\,s to $2.13$\,s). All computations were executed on a single fanless \textbf{Apple MacBook Air (Apple M2, 8-core CPU: 4 performance + 4 efficiency cores, 16\,GB unified memory)} running macOS~27.2.1 (Build~26B131), compiled with Apple clang~21.0.0 (\texttt{-O3 -march=native -pthread}). Table~\ref{tab:chains} summarizes the certified chains.
+\subsection{Apple M2 Metal GPU Acceleration and Hardware Reproducibility}
+To reach $L > 8 \times 10^6$ on consumer hardware with zero loss of exactness, \texttt{launch\_gate\_fast64.c} and its Apple Metal GPU port \texttt{launch\_gate\_metal.m} combine exact $s_i \le f_1(t_i, B)$ pruning, branchless $64$-bit sliding-window matching $(W - (A - 1)) \bmod 2^{64} \le 1$, and shrinking $2$-adic word width $W_{\mathrm{cur}} = \lfloor B/64 \rfloor + 5$ in shared unified memory. \texttt{launch\_gate\_metal.m} was cross-checked bit-for-bit against \texttt{launch\_gate\_fast64.c} and \texttt{launch\_gate\_l1.c} across Gates~1--14 (over $100\times$ faster than \texttt{launch\_gate\_l1.c}: Gate~12 at $L = 205{,}860$ runs in $0.57$\,s). All computations were executed on a single fanless \textbf{Apple MacBook Air (Apple M2, 8-core CPU + Apple M2 GPU, 16\,GB unified memory)} running macOS~27.2.1 (Build~26B131), compiled with Apple clang~21.0.0. Table~\ref{tab:chains} summarizes the three certified chains.
 
 \begin{table}[h]
 \centering
@@ -84,46 +65,46 @@ To reach $L \approx 6.44 \times 10^6$ on consumer hardware without sacrificing b
 \toprule
 Chain & Initial $L_{\mathrm{cap}}$ & Gated steps & Certified final $L_{\mathrm{end}}$ & Naive final $L$ \\
 \midrule
-$73.30$ hybrid ($2G_4 + 4G_3 + 18G_2$) & $73.300$ & $56$ & $5{,}144{,}571.136$ & $\approx 1.1 \times 10^{13}$ \\
-$94.00$ hybrid ($2G_4 + 3G_3 + 19G_2$) & $94.000$ & $55$ & $6{,}437{,}154.886$ & $\approx 9.1 \times 10^{12}$ \\
-$110.00$ ($21G_2$) & $110.000$ & $42$ & $1{,}826{,}867.037$ & $\approx 2.7 \times 10^{10}$ \\
+$73.30$ hybrid ($1G_5 + 2G_4 + 3G_3 + 19G_2$) & $73.300$ & $60$ & $8{,}198{,}880.393$ & $\approx 7.0 \times 10^{13}$ \\
+$94.00$ hybrid ($1G_5 + 2G_4 + 3G_3 + 18G_2$) & $94.000$ & $58$ & $6{,}505{,}550.136$ & $\approx 3.6 \times 10^{13}$ \\
+$110.00$ ($24G_2$) & $110.000$ & $48$ & $7{,}273{,}892.038$ & $\approx 4.3 \times 10^{11}$ \\
 \bottomrule
 \end{tabular}
-\caption{Certified hybrid Launch-Gate chains stored in \texttt{hybrid\_record\_certificates.json}.}\label{tab:chains}
+\caption{Certified hybrid Launch-Gate chains stored in \texttt{verify/hybrid\_record\_certificates.json}.}\label{tab:chains}
 \end{table}
 
-\section{Arc-Splitting and Proof of Theorem~\ref{thm:m122}}
-Fix $\Delta = 13$, let $L_0 = \min_i L_i$, $I_{\mathrm{low}} = \{i : L_i \le L_0 + \Delta\}$, and $r = |I_{\mathrm{low}}| \in \{1, \dots, m\}$. Write $M(m, r) = r + (m - r) 2^{-\Delta}$. Since $x_i > 2^\Delta x_0$ for $i \notin I_{\mathrm{low}}$,
-\begin{equation}\label{eq:lam_ub}
-\Lambda = \sum_{i=0}^{m-1} \ln\!\left(\frac{x_i + 1}{x_i + 2^{-s_{i-1}}}\right) < \frac{M(m, r)}{x_0} \le \frac{M(m, r)}{X_0}.
-\end{equation}
-The $r$ indices of $I_{\mathrm{low}}$ partition the cycle into $r$ arcs of lengths $d_1 + \dots + d_r = m$ ($d_c \ge 1$). By convexity of $d \mapsto \beta^d$, for $r = 1$ we have $k \le \mathrm{HybridUB}(m, L_0)$ (starting at $L_0$ with no $+\Delta$ penalty), and for $r \ge 2$ we have $k \le \mathrm{HybridUB}(m - r + 1, L_0 + \Delta) + L_0 + (r - 2)(L_0 + \Delta)$, where $\mathrm{HybridUB}$ applies the tightest applicable chain from Table~\ref{tab:chains} followed by \eqref{eq:arcsum}.
+\section{Arc-Splitting, $3$-Adic Backward Termination, and Proof of Theorem~\ref{thm:m126}}
+Fix $\Delta = 13$, let $L_0 = \min_i L_i$, $I_{\mathrm{low}} = \{i : L_i \le L_0 + \Delta\}$, $r = |I_{\mathrm{low}}| \in \{1, \dots, m\}$, and $M(m, r) = r + (m - r) 2^{-\Delta}$. Then $\Lambda < M(m, r)/x_0 \le M(m, r)/X_0$.
 
-\begin{proof}[Proof of Theorem~\ref{thm:m122}]
-Let $p_j/q_j$ be the continued-fraction convergents of $\log_2 3$ and $\lambda_j = |p_j\ln 2 - q_j\ln 3|$. By Khinchin's theorem on best rational approximations of the second kind, every integer pair $(k, S)$ with $q_j \le k < q_{j+1}$ satisfies $\Lambda \ge \lambda_j$. For every $m \in \{1, \dots, 122\}$ and every $r \in \{1, \dots, m\}$, the outward-interval verifier \texttt{certify\_hybrid\_record.py} certifies (in $127.7$\,s):
+\begin{proposition}[$3$-Adic Backward Termination Bound]\label{prop:3adic}
+Let $(t_{\mathrm{end}}, s_{\mathrm{end}})$ be the final block of an arc entering $x_c \in I_{\mathrm{low}}$ with $L_c \le L_{\mathrm{end}}$, and suppose $k < q_{j+1}$. Since $2^{s_{\mathrm{end}}} x_c + 1 = h_{\mathrm{end}} \cdot 3^{t_{\mathrm{end}}}$, we have $3 \nmid x_c$ automatically, and Bugeaud--Laurent~\cite{bugeaud1996} (Theorem~4, $p = 3, g = 2, D = 1$) applied to $v_3(2^{s_{\mathrm{end}}}(-x_c) - 1) \ge t_{\mathrm{end}}$ yields
+\[
+t_{\mathrm{end}} \le T_1(L_{\mathrm{end}}, q_{j+1}) := \frac{72}{(\ln 3)^4} \Big(\max\{\ln(2 q_{j+1}) + \ln\ln 3 + 0.4,\; 10\ln 3\}\Big)^2 (\ln 3)(L_{\mathrm{end}}\ln 2).
+\]
+Hence for any superadditive arc bound $F$, $k \le F(m - 1, L_0) + T_1(L_0, q_{j+1})$ when $r = 1$ ($m \ge 2$), and $k \le F(m - r, L_0 + \Delta) + (r - 1)F(1, L_0 + \Delta) + r T_1(L_0 + \Delta, q_{j+1})$ when $2 \le r < m$.
+\end{proposition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:m126}]
+Let $p_j/q_j$ be the continued-fraction convergents of $\log_2 3$ and $\lambda_j = |p_j\ln 2 - q_j\ln 3|$. Using the prefix-monotone hybrid tables from Table~\ref{tab:chains}, \texttt{verify/certify\_hybrid\_record.py} first machine-certifies discrete superadditivity $F(d_1) + F(d_2) \le F(d_1 + d_2 - 1) + F(1)$ for all $2 \le d_1, d_2 \le 140$ on every chain, and then certifies in $80$-digit outward interval arithmetic ($97.67$\,s) that for every $m \in \{1, \dots, 126\}$ and every $r \in \{1, \dots, m\}$:
 \begin{enumerate}
-\item On every convergent interval $[q_j, q_{j+1})$ ($0 \le j \le 118$), either $\lambda_j \ge M(m, r)/X_0$ (contradicting \eqref{eq:lam_ub}) or $\mathrm{HybridUB}$ at $L_0 < \log_2(M(m, r)/\lambda_j + 1)$ is strictly below $q_j$ (contradicting $k \ge q_j$).
-\item For all $k \ge q_{119} > 10^{60}$, Laurent's explicit two-logarithm bound \cite{laurent2008} (Corollary~2, $m=10$, $C=25.2$) gives $\ln\Lambda \ge -25.2(\ln(3.5 k) + 0.38)^2 \ln 2 \ln 3$, and \texttt{certify\_hybrid\_record.py} certifies $\mathrm{ArcSum} < q_{119}$ (and monotonically $< k$ for all $k \ge q_{119}$).
+\item On every convergent interval $[q_j, q_{j+1})$ ($0 \le j \le 118$), either $\lambda_j \ge M(m, r)/X_0$ or the bound of Proposition~\ref{prop:3adic} is strictly below $q_j$.
+\item For all $k \ge q_{119} > 10^{60}$, Laurent's explicit two-logarithm bound~\cite{laurent2008} (Corollary~2, $m=10$, $C=25.2$) gives $\mathrm{ArcSum} < q_{119}$ (and monotonically $< k$ for all $k \ge q_{119}$).
 \end{enumerate}
-The first open case under Table~\ref{tab:chains} is $m = 123$ ($r = 1$, $j = 43$, $q_{43} = 2.0563 \times 10^{20}$, $k_{\mathrm{ub}} = 2.2156 \times 10^{20}$).
+The first open case is $m = 127$ ($r = 1$, $j = 43$, $q_{43} = 2.0563 \times 10^{20}$, $k_{\mathrm{ub}} = 2.2278 \times 10^{20}$).
 \end{proof}
 
 \begin{remark}[Theoretical Ceiling and Why Analytic $2$-Adic Linear Forms Fall Short]
-Applying $G_2$ across all $m/2$ pairs yields per-step base $\sqrt{\beta} \approx 1.2590$ (ceiling $m \approx 184$ at $X_0 = 2^{71}$), $G_3$ yields $\beta^{1/3} \approx 1.1695$ (ceiling $m \approx 275$), and $G_4$ yields $\beta^{1/4} \approx 1.122$ (ceiling $m \approx 366$). However, reaching $m \approx 184$ cannot be done by finite enumeration (where $L \sim 10^{20}$) nor by existing $2$-adic Baker theory: rewriting \eqref{eq:comp} as $v_2(3^{t_i} \cdot \frac{h_i}{1 - 2^{s_i}} - 1) = t_{i+1} + s_i$, any $2$-adic linear form in two logarithms bound (Bugeaud--Laurent~\cite{bugeaud1996}, Yu~\cite{yu2007}) yields
-\[
-t_{i+1} + s_i \le C_2\, (\ln 3)\, h\!\left(\frac{h_i}{1 - 2^{s_i}}\right) (\ln t_i)^2 \approx C_2 (\ln 3)(\ln 2)\, (\ln t_i)^2 \max(B(t_i), s_i),
-\]
-with $C_2 \ge 24$. Whenever $B(t_i) = L_{\mathrm{cap}} - t_i > \beta L_{\mathrm{cap}} / (C_2 (\ln t_i)^2)$, this exceeds the trivial Archimedean bound $\beta L_{\mathrm{cap}}$ and fails to improve upon naive $\beta^2$ growth. An analytic Launch-Gate would require a leading constant strictly below $\beta$ in front of $B(t_i)$, whereas all known $p$-adic Baker-type estimates carry a growing $(\ln t_i)^2$ factor. Resolving arbitrary $m = \Theta(k)$ remains open.
+Rewriting \eqref{eq:comp} as $v_2(3^{t_i} \cdot \frac{h_i}{1 - 2^{s_i}} - 1) = t_{i+1} + s_i$, any $2$-adic linear form in two logarithms bound (Bugeaud--Laurent~\cite{bugeaud1996}, Yu~\cite{yu2007}) yields $t_{i+1} + s_i \le C_2 (\ln 3)(\ln 2)(\ln t_i)^2 \max(B(t_i), s_i)$ with $C_2 \ge 24$, which exceeds the trivial Archimedean bound $\beta L_{\mathrm{cap}}$ whenever $B(t_i) > \beta L_{\mathrm{cap}} / (C_2 (\ln t_i)^2)$ and fails to beat naive $\beta^2$ growth. Unlike the backward $3$-adic step (where $x_c$ has fixed small height), the forward $2$-adic step has height linear in $L_{\mathrm{cap}}$, blocking analytic attainment of the $m \approx 184$ ceiling. Resolving arbitrary $m = \Theta(k)$ remains open.
 \end{remark}
 
 \section*{Acknowledgments}
-The author acknowledges assistance from Gemini Neon (Google DeepMind) in Lean~4 formalization, C/Python verification engineering, and manuscript preparation. All mathematical proofs, Lean~4 theorems, C Launch-Gate computations, and outward interval-arithmetic certificates were independently machine-verified.
+The author acknowledges assistance from Gemini Neon (Google DeepMind) in Lean~4 formalization, C/Metal/Python verification engineering, and manuscript preparation. All mathematical proofs, Lean~4 theorems, C/Metal Launch-Gate computations, and outward interval-arithmetic certificates were independently machine-verified.
 
 \begin{thebibliography}{10}
 \bibitem{alick2026}
 Justin Alick, \emph{collatz-m-cycles-101-lean: Lean~4 formalization of no nontrivial Collatz $m$-cycles for $m \le 101$}, GitHub repository, \url{https://github.com/justinalick/collatz-m-cycles-101-lean} (2026).
 \bibitem{barina2025}
-David Ba\v{r}ina, \emph{Improved verification limit for the convergence of the Collatz conjecture}, The Journal of Supercomputing (2025).
+David Ba\v{r}ina, \emph{Improved verification limit for the convergence of the Collatz conjecture}, The Journal of Supercomputing \textbf{81} (2025), Article~810.
 \bibitem{bugeaud1996}
 Yann Bugeaud and Michel Laurent, \emph{Minoration effective de la distance $p$-adique entre puissances de nombres alg\'ebriques}, J.\ Number Theory \textbf{61} (1996), 311--342.
 \bibitem{hercher2023}
