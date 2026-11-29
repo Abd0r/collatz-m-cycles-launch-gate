@@ -5,3 +5,4 @@ import CollatzCycles.MCycleBound
 import CollatzCycles.CompressedSystem
 import CollatzCycles.ValuationParity
 import CollatzCycles.LaunchGate
+import CollatzCycles.ArcSplitting

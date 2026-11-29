@@ -1,0 +1,33 @@
+schema_version: "1.0"
+title: "Structural, 2-Adic Inverse Launch-Gate, and Arc-Splitting Foundations for Collatz m-Cycle Exclusion (m <= 122)"
+authors:
+  - name: "Syed Abdur Rehman Ali"
+    orcid: "0009-0004-6611-2918"
+license: "MIT"
+repository: "https://github.com/Abd0r/collatz-m-cycles-launch-gate"
+source:
+  type: "preprint"
+  doi: "10.5281/zenodo.24637571"
+  url: "https://zenodo.org/records/24637571"
+msc2020:
+  - "11B83"
+  - "11J86"
+  - "11Y16"
+  - "68V20"
+lean_toolchain: "leanprover/lean4:v4.37.0-rc1"
+dependencies: []
+ai_assistance:
+  used: true
+  tools:
+    - "Gemini Neon (Google DeepMind)"
+  description: "Assisted with Lean 4 formalization, C/Python verification engineering, and manuscript preparation. All Lean 4 proofs compile sorry-free under standard axioms only."
+scope_and_limitations: >
+  The Lean 4 modules formally prove (with zero external dependencies and standard
+  axioms only) the cycle equation, Simons-de Weger m-cycle inequality, compressed
+  odd-multiplier recurrence, 3-case 2-adic step obstructions (s=1, h in {1,3,9}
+  and s=2, h in {1,3}), exact 2-step/3-step/4-step/5-step Launch-Gate congruences,
+  and the discrete Arc-Splitting Superadditivity Reduction. The final numerical
+  exclusion for all m <= 122 (conditional on Barina's X_0 = 2^71 and Laurent's
+  2008 Corollary 2) is certified separately in outward interval arithmetic
+  (verify/certify_hybrid_record.py) using C-computed Launch-Gate chains
+  (verify/launch_gate_4step.c, launch_gate_3step_iter.c, launch_gate_fast64.c).

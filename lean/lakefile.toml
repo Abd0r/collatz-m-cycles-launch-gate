@@ -1,6 +1,12 @@
 name = "collatz_cycles"
 version = "0.1.0"
-defaultTargets = ["CollatzCycles"]
+defaultTargets = ["CollatzCycles", "Solution"]
 
 [[lean_lib]]
 name = "CollatzCycles"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

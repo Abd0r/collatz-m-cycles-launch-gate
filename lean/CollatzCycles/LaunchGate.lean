@@ -160,4 +160,93 @@ theorem launch_gate_4step_mod_zero {h₀ h₁ h₂ h₃ t₀ s₀ t₁ s₁ t₂
   rw [← launch_gate_4step_identity hstep1 hstep2 hstep3]
   exact Nat.mul_mod_right _ _
 
+/-- Upgraded 2-Adic Step Obstruction (s = 2):
+    For any t ≥ 0 and h ∈ {1, 3}, 8 ∤ (3^t * h + 3), hence the compressed step
+    2^(t_next + 2) * h_next = 3^t * h + 3 is impossible whenever t_next ≥ 1.
+    Together with h_one_or_three_forces_t_next_le_one (and s = 1, h = 9),
+    this upgrades the provable minimum drop per growing block from 2.000 bits
+    to (β - 1) log₂(5) + 1 ≈ 2.3588 bits. -/
+theorem s_two_h_one_or_three_impossible {t t_next h h_next : Nat}
+    (hh : h = 1 ∨ h = 3)
+    (ht : t_next ≥ 1)
+    (hstep : 2 ^ (t_next + 2) * h_next = 3 ^ t * h + 3) :
+    False := by
+  have h8 : (3 ^ t * h + 3) % 8 ≠ 0 := by
+    have hpow := three_pow_mod_eight t
+    cases hh with
+    | inl h1 =>
+      subst h1
+      split at hpow <;> omega
+    | inr h3 =>
+      subst h3
+      split at hpow <;> omega
+  have hdiv : (2 ^ (t_next + 2) * h_next) % 8 = 0 := by
+    cases t_next with
+    | zero => omega
+    | succ k =>
+      have hpow : 2 ^ (k + 1 + 2) = 8 * 2 ^ k := by
+        have : k + 1 + 2 = 3 + k := by omega
+        rw [this, Nat.pow_add]
+      rw [hpow, Nat.mul_assoc]
+      exact Nat.mul_mod_right 8 _
+  rw [hstep] at hdiv
+  exact h8 hdiv
+
+/-- Also s = 1, h = 9 forces t_next ≤ 1 (since 3^t * 9 + 1 = 3^(t+2) + 1 is never 0 mod 8). -/
+theorem s_one_h_nine_forces_t_next_le_one {t t_next h_next : Nat}
+    (hstep : 2 ^ (t_next + 1) * h_next = 3 ^ t * 9 + 1) :
+    t_next ≤ 1 := by
+  have h1 : 3 ^ t * 9 + 1 = 3 ^ (t + 2) * 1 + 1 := by
+    rw [Nat.pow_add, Nat.mul_one]
+  rw [h1] at hstep
+  exact h_one_or_three_forces_t_next_le_one (Or.inl rfl) hstep
+
+/-- Exact 5-Step Launch-Gate Eliminated Identity (G₅). -/
+theorem launch_gate_5step_identity {h₀ h₁ h₂ h₃ h₄ t₀ s₀ t₁ s₁ t₂ s₂ t₃ s₃ t₄ : Nat}
+    (hstep1 : 2 ^ (t₁ + s₀) * h₁ = 3 ^ t₀ * h₀ + (2 ^ s₀ - 1))
+    (hstep2 : 2 ^ (t₂ + s₁) * h₂ = 3 ^ t₁ * h₁ + (2 ^ s₁ - 1))
+    (hstep3 : 2 ^ (t₃ + s₂) * h₃ = 3 ^ t₂ * h₂ + (2 ^ s₂ - 1))
+    (hstep4 : 2 ^ (t₄ + s₃) * h₄ = 3 ^ t₃ * h₃ + (2 ^ s₃ - 1)) :
+    2 ^ (t₄ + s₃ + (t₃ + s₂ + (t₂ + s₁ + (t₁ + s₀)))) * h₄ =
+      3 ^ (t₀ + t₁ + t₂ + t₃) * h₀
+      + 3 ^ (t₁ + t₂ + t₃) * (2 ^ s₀ - 1)
+      + 3 ^ (t₂ + t₃) * (2 ^ (t₁ + s₀) * (2 ^ s₁ - 1))
+      + 3 ^ t₃ * (2 ^ (t₂ + s₁ + (t₁ + s₀)) * (2 ^ s₂ - 1))
+      + 2 ^ (t₃ + s₂ + (t₂ + s₁ + (t₁ + s₀))) * (2 ^ s₃ - 1) := by
+  rw [Nat.pow_add 2 (t₄ + s₃) (t₃ + s₂ + (t₂ + s₁ + (t₁ + s₀))),
+      Nat.pow_add 3 (t₀ + t₁ + t₂) t₃,
+      Nat.pow_add 3 (t₁ + t₂) t₃,
+      Nat.pow_add 3 t₂ t₃]
+  have hl :
+      2 ^ (t₄ + s₃) * 2 ^ (t₃ + s₂ + (t₂ + s₁ + (t₁ + s₀))) * h₄ =
+      2 ^ (t₃ + s₂ + (t₂ + s₁ + (t₁ + s₀))) * (2 ^ (t₄ + s₃) * h₄) := by
+    ac_rfl
+  rw [hl, hstep4, Nat.mul_add]
+  have hm :
+      2 ^ (t₃ + s₂ + (t₂ + s₁ + (t₁ + s₀))) * (3 ^ t₃ * h₃) =
+      3 ^ t₃ * (2 ^ (t₃ + s₂ + (t₂ + s₁ + (t₁ + s₀))) * h₃) := by
+    ac_rfl
+  rw [hm, launch_gate_4step_identity hstep1 hstep2 hstep3,
+      Nat.mul_add, Nat.mul_add, Nat.mul_add]
+  have ha : 3 ^ t₃ * (3 ^ (t₀ + t₁ + t₂) * h₀) = 3 ^ (t₀ + t₁ + t₂) * 3 ^ t₃ * h₀ := by ac_rfl
+  have hb : 3 ^ t₃ * (3 ^ (t₁ + t₂) * (2 ^ s₀ - 1)) = 3 ^ (t₁ + t₂) * 3 ^ t₃ * (2 ^ s₀ - 1) := by ac_rfl
+  have hc : 3 ^ t₃ * (3 ^ t₂ * (2 ^ (t₁ + s₀) * (2 ^ s₁ - 1))) =
+      3 ^ t₂ * 3 ^ t₃ * (2 ^ (t₁ + s₀) * (2 ^ s₁ - 1)) := by ac_rfl
+  rw [ha, hb, hc]
+
+/-- Exact 5-Step Launch-Gate Congruence modulo 2^(t₄ + s₃ + t₃ + s₂ + t₂ + s₁ + t₁ + s₀). -/
+theorem launch_gate_5step_mod_zero {h₀ h₁ h₂ h₃ h₄ t₀ s₀ t₁ s₁ t₂ s₂ t₃ s₃ t₄ : Nat}
+    (hstep1 : 2 ^ (t₁ + s₀) * h₁ = 3 ^ t₀ * h₀ + (2 ^ s₀ - 1))
+    (hstep2 : 2 ^ (t₂ + s₁) * h₂ = 3 ^ t₁ * h₁ + (2 ^ s₁ - 1))
+    (hstep3 : 2 ^ (t₃ + s₂) * h₃ = 3 ^ t₂ * h₂ + (2 ^ s₂ - 1))
+    (hstep4 : 2 ^ (t₄ + s₃) * h₄ = 3 ^ t₃ * h₃ + (2 ^ s₃ - 1)) :
+    (3 ^ (t₀ + t₁ + t₂ + t₃) * h₀
+      + 3 ^ (t₁ + t₂ + t₃) * (2 ^ s₀ - 1)
+      + 3 ^ (t₂ + t₃) * (2 ^ (t₁ + s₀) * (2 ^ s₁ - 1))
+      + 3 ^ t₃ * (2 ^ (t₂ + s₁ + (t₁ + s₀)) * (2 ^ s₂ - 1))
+      + 2 ^ (t₃ + s₂ + (t₂ + s₁ + (t₁ + s₀))) * (2 ^ s₃ - 1)) %
+      2 ^ (t₄ + s₃ + (t₃ + s₂ + (t₂ + s₁ + (t₁ + s₀)))) = 0 := by
+  rw [← launch_gate_5step_identity hstep1 hstep2 hstep3 hstep4]
+  exact Nat.mul_mod_right _ _
+
 end CollatzCycles

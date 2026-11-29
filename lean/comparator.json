@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "PalomarChallenge.palomar_compressed_step",
+    "PalomarChallenge.palomar_step_drop_s1",
+    "PalomarChallenge.palomar_step_drop_s2",
+    "PalomarChallenge.palomar_launch_gate_2step",
+    "PalomarChallenge.palomar_launch_gate_3step",
+    "PalomarChallenge.palomar_launch_gate_4step",
+    "PalomarChallenge.palomar_launch_gate_5step",
+    "PalomarChallenge.palomar_arc_splitting_reduction"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
