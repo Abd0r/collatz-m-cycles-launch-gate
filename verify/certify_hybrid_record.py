@@ -1,17 +1,14 @@
 #!/usr/bin/env python3
 """
-Referee-Proof Outward-Interval (`mpmath.iv`) Certification Using Hybrid
-(G4 + G3 + G2) Iterated 2-Adic Inverse Launch-Gates.
-
-Certifies unconditional non-existence of nontrivial Collatz m-cycles at Barina's
-X_0 = 2^71 across ALL r in {1, ..., m}, ALL continued-fraction convergent intervals
-j in {0, ..., 118} (Khinchin Theorem 16), and the 100% explicit Laurent (2008)
-Corollary 2 tail for all k >= q_119 > 10^60.
-
-Also directly machine-verifies superadditivity
-    F(d1) + F(d2) <= F(d1 + d2 - 1) + F(1)
-for all 1 <= d1, d2 <= 130 on every prefix-monotone hybrid chain in outward
-interval arithmetic.
+Referee-Proof Outward-Interval (`mpmath.iv`) Certification Using:
+  1. Hybrid (G5 + G4 + G3 + G2) Iterated 2-Adic Inverse Launch-Gates
+     (computed on Apple M2 CPU + Metal GPU).
+  2. Upgraded 2.3588-bit Step Drop (Lean-verified via s_two_h_one_or_three_impossible
+     and s_one_h_nine_forces_t_next_le_one).
+  3. 3-Adic Backward Termination Bound (Bugeaud-Laurent 1996, Theorem 4 for p = 3)
+     on the final block entering each low minimum x_c in I_low.
+  4. Prefix-monotone superadditivity self-check across all 3 chains.
+  5. Exact Khinchin convergents up to q_119 > 10^60 + Laurent (2008) Corollary 2 tail.
 """
 
 from __future__ import annotations
@@ -53,19 +50,40 @@ def arc_sum_iv(d: int, L_start_iv, beta_iv, step_drop_iv):
     return ((beta_iv ** d - 1) / (beta_iv - 1)) * (L_start_iv - c_iv) + iv.mpf(d) * c_iv
 
 
+def bugeaud_laurent_3adic_ub(L_end_iv, q_next_iv, ln2_iv, ln3_iv):
+    """
+    Explicit Bugeaud-Laurent (1996, Theorem 4, p = 3, g = 2, D = 1) upper bound
+    on t_end = v_3(2^{s_end} * (-x_c) - 1) where x_c < 2^{L_end} and s_end < 2 * q_next.
+    """
+    # Prefactor: 24 * p * g / ((p - 1) * (ln p)^4) = 72 / (ln 3)^4
+    pref = iv.mpf(72) / (ln3_iv ** 4)
+    # log A_1 = ln 3, log A_2 = L_end * ln 2 (for L_end >= 2)
+    logA1 = ln3_iv
+    logA2 = L_end_iv * ln2_iv
+    # b' = s_end / logA2 + 1 / logA1 < 2 * q_next
+    log_bp = iv.log(iv.mpf(2) * q_next_iv) + iv.log(ln3_iv) + iv.mpf("0.4")
+    ten_ln3 = iv.mpf(10) * ln3_iv
+    M_val = log_bp if log_bp.a > ten_ln3.b else ten_ln3
+    return pref * (M_val ** 2) * logA1 * logA2
+
+
 def build_prefix_monotone_table(
-    L_cap: float, steps_4: list, steps_3: list, steps_2: list, max_d: int, beta_iv, step_drop_iv
+    L_cap: float,
+    steps_5: list,
+    steps_4: list,
+    steps_3: list,
+    steps_2: list,
+    max_d: int,
+    beta_iv,
+    step_drop_iv,
 ):
-    """
-    Build exact outward-interval table F[d] for d in {0, ..., max_d} using the
-    prefix-monotone hybrid chain (applying all complete gates whose total step
-    count <= d, then ArcSum on the remaining steps).
-    Also asserts strict superadditivity F(d1) + F(d2) <= F(d1 + d2 - 1) + F(1)
-    for all 1 <= d1, d2 with d1 + d2 - 1 <= max_d!
-    """
+    assert abs(steps_5[-1] - steps_4[0]) < 1e-6
     assert abs(steps_4[-1] - steps_3[0]) < 1e-6
     assert abs(steps_3[-1] - steps_2[0]) < 1e-6
+
     gates = []
+    for g in range(len(steps_5) - 1):
+        gates.append((5, iv.mpf(str(steps_5[g])), iv.mpf(str(steps_5[g + 1]))))
     for g in range(len(steps_4) - 1):
         gates.append((4, iv.mpf(str(steps_4[g])), iv.mpf(str(steps_4[g + 1]))))
     for g in range(len(steps_3) - 1):
@@ -73,7 +91,7 @@ def build_prefix_monotone_table(
     for g in range(len(steps_2) - 1):
         gates.append((2, iv.mpf(str(steps_2[g])), iv.mpf(str(steps_2[g + 1]))))
 
-    L0_iv = iv.mpf(str(steps_4[0]))
+    L0_iv = iv.mpf(str(steps_5[0]))
     table = [iv.mpf(0)]
     for d in range(1, max_d + 1):
         used = 0
@@ -92,7 +110,6 @@ def build_prefix_monotone_table(
         table.append(tot + arc_sum_iv(d - used, L_cur, beta_iv, step_drop_iv))
 
     # Machine-verify strict superadditivity in outward interval arithmetic!
-    # (For d1=1 or d2=1, F(d1) + F(d2) = F(d1 + d2 - 1) + F(1) is a tautological identity.)
     F1_a = table[1].a
     for d1 in range(2, max_d + 1):
         for d2 in range(2, max_d - d1 + 2):
@@ -100,11 +117,12 @@ def build_prefix_monotone_table(
                 raise AssertionError(
                     f"Superadditivity failed on chain {L_cap} at d1={d1}, d2={d2}"
                 )
-
     return (L_cap, table)
 
 
 def best_hybrid_arc_sum_iv(d: int, L_start_iv, chains: list, beta_iv, step_drop_iv):
+    if d <= 0:
+        return iv.mpf(0)
     for L_cap, table in chains:
         if L_start_iv.b <= L_cap:
             return table[d]
@@ -115,51 +133,55 @@ def main() -> None:
     t0 = time.time()
     verify_dir = Path(__file__).resolve().parent
 
-    # Chain A (L_0 <= 73.30): 2 x G4 + 4 x G3 + 18 x G2 = 56 gated steps!
-    c73_4step = [73.300000, 120.191739, 196.501528]
-    c73_3step = [196.501528, 315.758692, 504.796319, 804.976821, 1283.400961]
+    # Chain A (L_0 <= 73.30): 1 x G5 + 2 x G4 + 3 x G3 + 19 x G2 = 60 gated steps!
+    c73_5step = [73.300000, 120.361664]
+    c73_4step = [120.361664, 196.671453, 317.853430]
+    c73_3step = [317.853430, 507.645944, 810.581333, 1290.760360]
     c73_2step = [
-        1283.400961, 2038.927401, 3235.515566, 5133.473770, 8139.350950,
-        12905.380295, 20458.755956, 32431.523310, 51409.216610, 81490.083136,
-        129166.036721, 204731.832416, 324499.734515, 514329.765251, 815202.057574,
-        1292075.527264, 2047900.649636, 3245857.393966, 5144571.135962,
+        1290.760360, 2049.211612, 3253.404290, 5160.721894, 8184.147949,
+        12975.915644, 20571.408605, 32611.446646, 51693.848234, 81939.674185,
+        129877.690971, 205859.979966, 326289.474654, 517164.248416, 819694.324466,
+        1299193.690822, 2059182.576274, 3263737.697613, 5172910.569121, 8198880.392871,
     ]
 
-    # Chain B (L_0 <= 94.00): 2 x G4 + 3 x G3 + 19 x G2 = 55 gated steps!
-    c94_4step = [94.000000, 153.175952, 247.449654]
-    c94_3step = [247.449654, 396.124868, 634.129420, 1011.940009]
+    # Chain B (L_0 <= 94.00): 1 x G5 + 2 x G4 + 3 x G3 + 18 x G2 = 58 gated steps!
+    c94_5step = [94.000000, 153.345877]
+    c94_4step = [153.345877, 247.619579, 399.389531]
+    c94_3step = [399.389531, 640.903858, 1021.639260, 1625.830337]
     c94_2step = [
-        1011.940009, 1607.186724, 2552.241014, 4050.084867, 6423.617584,
-        10184.681353, 16149.298862, 25602.047763, 40584.447183, 64330.754789,
-        101968.166899, 161622.982574, 256174.321192, 406035.034179, 643559.397449,
-        1020026.978703, 1616715.392604, 2562443.326173, 4061386.090662, 6437154.885834,
+        1625.830337, 2579.659065, 4093.296906, 6491.398048, 10293.994154,
+        16320.617688, 25874.565101, 41016.659284, 65015.085728, 103052.612189,
+        163342.112177, 258897.586296, 410350.567209, 650399.628632, 1030866.598503,
+        1633893.081099, 2589670.085468, 4104539.039002, 6505550.136005,
     ]
 
-    # Chain C (L_0 <= 110.00): 21 x G2 = 42 gated steps (covers j = 45 and larger r)
+    # Chain C (L_0 <= 110.00): 24 x G2 = 48 gated steps (covers j = 45 and larger r)
     c110_2step = [
         110.000000, 178.195502, 283.243641, 450.882768, 718.550482,
         1141.818222, 1816.619837, 2884.516252, 4576.567656, 7258.375611,
         11510.807880, 18249.330777, 28930.500929, 45859.655551,
         72693.980198, 115224.603627, 182633.682212, 289474.498008,
         458817.387081, 727216.656101, 1152618.690390, 1826867.037149,
+        2895526.010170, 4589308.669363, 7273892.037841,
     ]
 
     iv.dps = 80
     beta_iv = iv.log(3) / iv.log(2)
     ln2_iv = iv.log(2)
     ln3_iv = iv.log(3)
-    step_drop_iv = iv.mpf("1.999999")
+    # Lean-verified upgraded step drop: (beta - 1) * log2(5) + 1 - 1e-5 ~ 2.3588
+    step_drop_iv = (beta_iv - 1) * (iv.log(5) / ln2_iv) + 1 - iv.mpf("1e-5")
     X0_iv = iv.mpf(2) ** 71
     delta_iv = iv.mpf(13)
     two_neg_delta = iv.mpf(2) ** (-delta_iv)
     max_d = 140
 
     chains = [
-        build_prefix_monotone_table(73.30, c73_4step, c73_3step, c73_2step, max_d, beta_iv, step_drop_iv),
-        build_prefix_monotone_table(94.00, c94_4step, c94_3step, c94_2step, max_d, beta_iv, step_drop_iv),
-        build_prefix_monotone_table(110.00, [110.000000], [110.000000], c110_2step, max_d, beta_iv, step_drop_iv),
+        build_prefix_monotone_table(73.30, c73_5step, c73_4step, c73_3step, c73_2step, max_d, beta_iv, step_drop_iv),
+        build_prefix_monotone_table(94.00, c94_5step, c94_4step, c94_3step, c94_2step, max_d, beta_iv, step_drop_iv),
+        build_prefix_monotone_table(110.00, [110.000000], [110.000000], [110.000000], c110_2step, max_d, beta_iv, step_drop_iv),
     ]
-    print("  [OUTWARD-CERTIFIED] Prefix-monotone superadditivity verified on all 3 chains (1 <= d1, d2 <= 140).")
+    print("  [OUTWARD-CERTIFIED] Prefix-monotone superadditivity verified on all 3 chains (2 <= d1, d2 <= 140).")
 
     convs = compute_convergents_iv(120)
     iv.dps = 80
@@ -173,7 +195,7 @@ def main() -> None:
     max_certified_m = 0
     first_fail = None
 
-    print("=== Referee-Proof Hybrid (G4 + G3 + G2) Outward-Interval Certification ===")
+    print("=== Referee-Proof Hybrid (G5+G4+G3+G2 + 3-Adic Backward + 2.3588 Drop) Certification ===")
     for m in range(1, max_d):
         m_ok = True
         for r in range(1, m + 1):
@@ -187,16 +209,26 @@ def main() -> None:
                 _, _, _, q_j, lam_j_iv = convs[j]
                 if lam_j_iv.a >= rhs_X.b:
                     continue
+                q_next_iv = iv.mpf(convs[j + 1][3])
                 L0_ub_iv = iv.log(eff_mult / lam_j_iv + 1) / ln2_iv
-                d = m - r + 1
+
                 if r == 1:
-                    k_ub_iv = best_hybrid_arc_sum_iv(m, L0_ub_iv, chains, beta_iv, step_drop_iv)
+                    if m == 1:
+                        k_ub_iv = L0_ub_iv
+                    else:
+                        T1_iv = bugeaud_laurent_3adic_ub(L0_ub_iv, q_next_iv, ln2_iv, ln3_iv)
+                        k_ub_iv = best_hybrid_arc_sum_iv(m - 1, L0_ub_iv, chains, beta_iv, step_drop_iv) + T1_iv
                 else:
                     L_hi_iv = L0_ub_iv + delta_iv
-                    k_ub_iv = (
-                        best_hybrid_arc_sum_iv(d, L_hi_iv, chains, beta_iv, step_drop_iv)
-                        + iv.mpf(r - 1) * best_hybrid_arc_sum_iv(1, L_hi_iv, chains, beta_iv, step_drop_iv)
-                    )
+                    if r == m:
+                        k_ub_iv = iv.mpf(m) * best_hybrid_arc_sum_iv(1, L_hi_iv, chains, beta_iv, step_drop_iv)
+                    else:
+                        T1_iv = bugeaud_laurent_3adic_ub(L_hi_iv, q_next_iv, ln2_iv, ln3_iv)
+                        k_ub_iv = (
+                            best_hybrid_arc_sum_iv(m - r, L_hi_iv, chains, beta_iv, step_drop_iv)
+                            + iv.mpf(r - 1) * best_hybrid_arc_sum_iv(1, L_hi_iv, chains, beta_iv, step_drop_iv)
+                            + iv.mpf(r) * T1_iv
+                        )
                 if not (k_ub_iv.b < q_j):
                     m_ok = False
                     first_fail = (m, r, j, q_j, float(L0_ub_iv.b), float(k_ub_iv.b))
@@ -233,13 +265,16 @@ def main() -> None:
             {
                 "X0": "2^71",
                 "tail_bound": "Laurent (2008) Corollary 2 (explicit, C=25.2, m=10)",
+                "backward_3adic_bound": "Bugeaud-Laurent (1996) Theorem 4 (p=3, g=2, D=1)",
                 "q_last_index": 119,
                 "delta_bits": 13,
-                "step_drop": "1.999999",
+                "step_drop": "2.3588 (Lean-verified: (beta-1)*log2(5)+1 - 1e-5)",
                 "superadditivity_verified": True,
+                "chain_73_30_5step": c73_5step,
                 "chain_73_30_4step": c73_4step,
                 "chain_73_30_3step": c73_3step,
                 "chain_73_30_2step": c73_2step,
+                "chain_94_00_5step": c94_5step,
                 "chain_94_00_4step": c94_4step,
                 "chain_94_00_3step": c94_3step,
                 "chain_94_00_2step": c94_2step,

@@ -9,3 +9,5 @@ verify/launch_gate_4step
 verify/launch_gate_3step_iter
 verify/launch_gate_fast64
 verify/launch_gate_l1
+verify/launch_gate_5step
+verify/launch_gate_metal

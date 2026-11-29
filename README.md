@@ -1,4 +1,4 @@
-# No Nontrivial Collatz $m$-Cycles for $m \le 122$ via Hybrid 4-Step, 3-Step, and 2-Step $2$-Adic Inverse Launch-Gates
+# No Nontrivial Collatz $m$-Cycles for $m \le 126$ via Hybrid $5$-, $4$-, $3$-, and $2$-Step $2$-Adic Inverse Launch-Gates and $3$-Adic Backward Termination
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24637571.svg)](https://doi.org/10.5281/zenodo.24637571)
 
@@ -7,17 +7,15 @@
 
 ## Main Result
 
-Assuming Bařina's (2025) exhaustive verification that every positive integer $n < X_0 = 2^{71}$ converges to $1$, **there is no nontrivial positive integer Collatz ($3n+1$) $m$-cycle for any $m \le 122$**.
+Assuming Bařina's (2025) exhaustive verification that every positive integer $n < X_0 = 2^{71}$ converges to $1$, **there is no nontrivial positive integer Collatz ($3n+1$) $m$-cycle for any $m \le 126$**.
 
-This advances the previous unconditional bounds of Simons & de Weger ($m \le 68$, later $75$), Hercher ($m \le 91$, corrigendum 2026), Wang ($m \le 95$, *Integers* 2026), and Alick ($m \le 101$, Lean 4 formalization `justinalick/collatz-m-cycles-101-lean`) by **$+21$ local minima** (and **$+27$** over the latest published journal record), computed on a single consumer **Apple M2 MacBook Air** (8 cores, 16 GB RAM).
+This advances the previous unconditional bounds of Simons & de Weger ($m \le 68$, later $75$), Hercher ($m \le 91$, corrigendum 2026), Wang ($m \le 95$, *Integers* 2026), and Alick ($m \le 101$, Lean 4 formalization `justinalick/collatz-m-cycles-101-lean`) by **$+25$ local minima** (and **$+31$** over the latest published journal record), computed on a single consumer **Apple M2 MacBook Air** (8-core CPU + Apple M2 Metal GPU, 16 GB RAM).
 
 ### Key Ingredients
-1. **Arc-Splitting Theorem ($\Delta = 13$):** Partitions the $m$ local minima by proximity to $x_{\min}$ and eliminates artificial $+\Delta$ penalties on the $r = 1$ arc.
-2. **3-Case 2-Adic Step Lemma:** Proves every growing block incurs a drop of at least $2$ bits (ruling out $s_i = 1, h_i \in \{1, 3\}$ via $8 \nmid (3^{t_i} h_i + 1)$).
-3. **Hybrid 4-Step, 3-Step, and 2-Step 2-Adic Inverse Launch-Gates ($G_4 + G_3 + G_2$):** Enforces exact 2-adic zero-window vanishing on the compressed odd-multiplier system
-   $$2^{t_{i+1}+s_i} h_{i+1} = 3^{t_i} h_i + (2^{s_i} - 1),$$
-   compressing 56 consecutive steps from naive growth $\approx 1.11 \times 10^{13}$ down to $L_{56} \le 5{,}144{,}571.136$ (a **$2.16 \times 10^{6}\times$ reduction**).
-4. **Analytic 2-Adic Barrier:** Documents why existing 2-adic linear forms in logarithms (Bugeaud–Laurent 1996, Yu 2007) carry a linear-in-$B$ height factor $C_2 (\ln t_i)^2 B(t_i)$ that exceeds the trivial Archimedean bound $\beta L_{\mathrm{cap}}$ and therefore cannot reach the $m \approx 184$ ceiling analytically.
+1. **Arc-Splitting Theorem ($\Delta = 13$):** Partitions the $m$ local minima by proximity to $x_{\min}$ and eliminates artificial $+\Delta$ penalties on the $r = 1$ arc (discrete superadditivity reduction formalized in `lean/CollatzCycles/ArcSplitting.lean`).
+2. **Upgraded $2.3588$-Bit $2$-Adic Step Lemma:** Proves $s_i = 1, h_i \in \{1, 3, 9\}$ forces $t_{i+1} \le 1$ and $s_i = 2, h_i \in \{1, 3\}$ is impossible, raising the minimum drop per growing block to $(\beta - 1)\log_2 5 + 1 \approx 2.3588$ bits (formalized in `lean/CollatzCycles/LaunchGate.lean`).
+3. **Hybrid $5$-, $4$-, $3$-, and $2$-Step $2$-Adic Inverse Launch-Gates ($G_5 + G_4 + G_3 + G_2$):** Compresses 60 consecutive steps from naive growth $\approx 7.04 \times 10^{13}$ down to $L_{60} \le 8{,}198{,}880.393$ (an **$8.59 \times 10^{6}\times$ reduction**), accelerated on Apple M2 Metal GPU (`verify/launch_gate_metal.m`).
+4. **$3$-Adic Backward Termination Bound (Bugeaud–Laurent 1996, Theorem 4):** Applies $3$-adic linear forms in two logarithms to the final block $2^{s_{\mathrm{end}}} x_c + 1 = h_{\mathrm{end}} \cdot 3^{t_{\mathrm{end}}}$ entering each low minimum $x_c \in I_{\mathrm{low}}$ (where $h(x_c)$ is tiny), proving $t_{\mathrm{end}} \le O(L_{\mathrm{cap}}(\ln k)^2) \ll q_j$ and shaving one full step off every arc.
 
 ## Repository Layout
 
@@ -36,9 +34,9 @@ This advances the previous unconditional bounds of Simons & de Weger ($m \le 68$
 
 | Chain | Initial $L_{\mathrm{cap}}$ | Gated Steps | Certified Final $L_{\mathrm{end}}$ | Naive Final $L$ |
 | :--- | ---: | ---: | ---: | ---: |
-| `73.30` hybrid ($2G_4 + 4G_3 + 18G_2$) | `73.300` | `56` | `5,144,571.136` | $\approx 1.1 \times 10^{13}$ |
-| `94.00` hybrid ($2G_4 + 3G_3 + 19G_2$) | `94.000` | `55` | `6,437,154.886` | $\approx 9.1 \times 10^{12}$ |
-| `110.00` ($21G_2$) | `110.000` | `42` | `1,826,867.037` | $\approx 2.7 \times 10^{10}$ |
+| `73.30` hybrid ($1G_5 + 2G_4 + 3G_3 + 19G_2$) | `73.300` | `60` | `8,198,880.393` | $\approx 7.0 \times 10^{13}$ |
+| `94.00` hybrid ($1G_5 + 2G_4 + 3G_3 + 18G_2$) | `94.000` | `58` | `6,505,550.136` | $\approx 3.6 \times 10^{13}$ |
+| `110.00` ($24G_2$) | `110.000` | `48` | `7,273,892.038` | $\approx 4.3 \times 10^{11}$ |
 
 ## Reproducibility
 
